@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מדריך Moovit עבור ורד פטאל</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1A73E8;--orange:#FF6B2B;--dark:#1a1a2e;--light-bg:#f7f9fc;--yellow:#FFF3CD;--teal:#E0F4F4;--green:#d4edda;--red:#DC3545;--shadow:0 4px 20px rgba(0,0,0,.10);--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Heebo',sans-serif;background:var(--light-bg);color:var(--dark);font-size:18px;line-height:1.7}
+.header{background:linear-gradient(135deg,#1A73E8,#0d47a1);color:#fff;padding:40px 24px 60px;text-align:center}
+.header h1{font-size:28px;font-weight:900;margin-bottom:8px}
+.header p{font-size:18px;opacity:.9}
+.header .dedication{display:inline-block;background:rgba(255,255,255,.2);border-radius:50px;padding:8px 24px;margin-top:16px;font-size:16px;font-weight:700}
+.toc{background:#fff;margin:-24px 16px 32px;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.toc h2{font-size:20px;color:var(--blue);margin-bottom:16px}
+.toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toc-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--light-bg);border-radius:10px;text-decoration:none;color:var(--dark);font-size:15px;font-weight:500}
+.toc-num{background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.chapter{margin:0 16px 32px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.chapter-header{background:linear-gradient(90deg,var(--blue),#42a5f5);color:#fff;padding:20px 24px;display:flex;align-items:center;gap:16px}
+.chapter-num{background:rgba(255,255,255,.25);border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0}
+.chapter-header h2{font-size:20px;font-weight:900}
+.chapter-header .emoji{font-size:28px}
+.chapter-body{padding:24px}
+.chapter-body p{font-size:17px;margin-bottom:14px;color:#333}
+.chapter-body strong{color:var(--blue)}
+.tip{background:var(--teal);border-right:4px solid #00897B;border-radius:10px;padding:14px 18px;margin:16px 0;font-size:16px}
+.steps{margin:16px 0}
+.step{display:flex;gap:14px;margin-bottom:14px;align-items:flex-start}
+.step-num{background:var(--orange);color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;margin-top:2px}
+.step-text{font-size:17px;padding-top:4px}
+.screenshot-wrap{margin:20px 0;text-align:center}
+.screenshot-wrap img{max-width:100%;width:320px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.15);border:2px solid #e0e0e0}
+.screenshot-caption{font-size:14px;color:#666;margin-top:8px;font-style:italic}
+.legend{background:#fff8e1;border-radius:10px;padding:14px 18px;margin:12px 0;font-size:15px}
+.legend-item{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.legend-circle{background:var(--red);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.exercise-box{background:var(--yellow);border:2px solid #ffc107;border-radius:var(--radius);padding:20px 24px;margin:24px 0 0}
+.exercise-box h3{font-size:20px;font-weight:900;color:#7B5800;margin-bottom:16px}
+.exercise{margin-bottom:18px}
+.exercise-q{font-size:17px;font-weight:700;color:#333;margin-bottom:10px}
+.options{display:flex;flex-direction:column;gap:8px}
+.option{background:#fff;border:2px solid #e0e0e0;border-radius:10px;padding:10px 16px;font-size:16px;cursor:pointer;text-align:right;font-family:'Heebo',sans-serif}
+.option.correct{border-color:#28a745;background:#d4edda;color:#155724}
+.option.wrong{border-color:#dc3545;background:#f8d7da;color:#721c24}
+.reveal-btn{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:10px 22px;font-size:16px;font-family:'Heebo',sans-serif;cursor:pointer;margin-top:8px;font-weight:700}
+.answer{display:none;background:var(--green);border-radius:10px;padding:12px 16px;margin-top:10px;font-size:16px;color:#155724;font-weight:500}
+.answer.show{display:block}
+.practical-task{background:#e8f4fd;border-right:4px solid var(--blue);border-radius:10px;padding:12px 16px;font-size:16px;margin:8px 0}
+footer{background:var(--dark);color:#fff;text-align:center;padding:32px 24px;margin-top:40px;font-size:15px}
+.progress-bar{position:fixed;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--orange),var(--blue));z-index:999;transform-origin:left;transform:scaleX(0);transition:transform .1s}
+@media(max-width:480px){.toc-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="header">
+  <div style="font-size:48px;margin-bottom:8px">🚌</div>
+  <h1>מדריך Moovit המלא</h1>
+  <p>כל מה שצריך לדעת כדי להסתובב בקלות</p>
+  <div class="dedication">מוקדש לורד פטאל 💛</div>
+</div>
+
+<div class="toc">
+  <h2>📋 תוכן עניינים</h2>
+  <div class="toc-grid">
+    <a class="toc-item" href="#ch1"><span class="toc-num">1</span>מה זה Moovit?</a>
+    <a class="toc-item" href="#ch2"><span class="toc-num">2</span>הורדת האפליקציה</a>
+    <a class="toc-item" href="#ch3"><span class="toc-num">3</span>כניסה לאפליקציה</a>
+    <a class="toc-item" href="#ch4"><span class="toc-num">4</span>המסך הראשי</a>
+    <a class="toc-item" href="#ch5"><span class="toc-num">5</span>איפה אני? GPS</a>
+    <a class="toc-item" href="#ch6"><span class="toc-num">6</span>לאן אני רוצה?</a>
+    <a class="toc-item" href="#ch7"><span class="toc-num">7</span>בחירת מסלול</a>
+    <a class="toc-item" href="#ch8"><span class="toc-num">8</span>הליכה לתחנה</a>
+    <a class="toc-item" href="#ch9"><span class="toc-num">9</span>להתחיל לנסוע</a>
+    <a class="toc-item" href="#ch10"><span class="toc-num">10</span>מתי לרדת?</a>
+    <a class="toc-item" href="#ch11"><span class="toc-num">11</span>Moovit Pay</a>
+    <a class="toc-item" href="#ch12"><span class="toc-num">12</span>מועדפים</a>
+    <a class="toc-item" href="#ch13"><span class="toc-num">13</span>תחנות קרובות</a>
+    <a class="toc-item" href="#ch14"><span class="toc-num">14</span>עיכובים</a>
+    <a class="toc-item" href="#ch15"><span class="toc-num">15</span>הגדרות</a>
+    <a class="toc-item" href="#ch16"><span class="toc-num">16</span>שאלות נפוצות</a>
+    <a class="toc-item" href="#ch17"><span class="toc-num">17</span>סיכום ותרגול</a>
+  </div>
+</div>
+
+<!-- CH1 -->
+<div class="chapter" id="ch1">
+  <div class="chapter-header">
+    <div class="chapter-num">1</div><span class="emoji">🌍</span><h2>מה זה Moovit?</h2>
+  </div>
+  <div class="chapter-body">
+    <p>Moovit היא <strong>אפליקציית תחבורה ציבורית חינמית</strong> שעוזרת לך להגיע לכל מקום — באוטובוס, ברכבת, ברכבת הקלה ועוד.</p>
+    <p>תחשבי עליה כעל <strong>מפה חכמה</strong> שיודעת מתי האוטובוס מגיע, איזה מסלול הכי מהיר, ואפילו מזכירה לך מתי לרדת!</p>
+    <div class="tip">💡 Moovit משמשת יותר מ-1.5 מיליארד משתמשים ב-112 מדינות. היא חינמית לחלוטין!</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 1</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. Moovit היא אפליקציה ל:</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. הזמנת מסעדות</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. תחבורה ציבורית</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. קניות אונליין</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. האפליקציה עולה:</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. 10 שקל לחודש</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ב. 30 שקל לחודש</button>
+          <button class="option" onclick="checkAns(this,'correct')">ג. חינם לחלוטין</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">3. נכון או לא נכון: Moovit עובדת בעברית.</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">נכון! Moovit עובדת בעברית מלאה.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CH2 -->
+<div class="chapter" id="ch2">
+  <div class="chapter-header">
+    <div class="chapter-num">2</div><span class="emoji">📲</span><h2>הורדת האפליקציה</h2>
+  </div>
+  <div class="chapter-body">
+    <p>כדי להוריד את Moovit לפלאפון, צריך <strong>דקה אחת בלבד</strong>:</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">פתחי את <strong>App Store</strong> (אייפון) או <strong>Google Play</strong> (אנדרואיד)</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">חפשי: <strong>Moovit</strong></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">לחצי <strong>הורד / Install</strong></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">חכי כ-30 שניות</div></div>
+    </div>
+    <div class="screenshot-wrap">
+      <img src="assets/annotated/he-01-annotated.png" alt="Moovit בעברית עם כפתורי הורדה">
+      <div class="screenshot-caption">דף Moovit עברי — עיגולים אדומים מסמנים את כפתורי ההורדה</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-circle">3</span> כפתור App Store לאייפון</div>
+      <div class="legend-item"><span class="legend-circle">4</span> כפתור Google Play לאנדרואיד</div>
+    </div>
+    <div class="tip">💡 לאחר ההורדה תראי את הסמל הכתום עם ה-M — זה Moovit!</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 2</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. איפה מורידים Moovit לאייפון?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. Safari</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. App Store</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. WhatsApp</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. כמה זמן ההורדה לוקחת?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. שעה שלמה</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. כ-30 שניות</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. 10 דקות</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">3. מה צבע הסמל של Moovit?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">כתום! עם אות M.</div>
+      </div>
+      <div class="practical-task">נסי עכשיו: פתחי App Store וחפשי Moovit. תארי מה את רואה.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH3 -->
+<div class="chapter" id="ch3">
+  <div class="chapter-header">
+    <div class="chapter-num">3</div><span class="emoji">👤</span><h2>כניסה לאפליקציה</h2>
+  </div>
+  <div class="chapter-body">
+    <p>בפעם הראשונה Moovit תשאל איך להיכנס. יש כמה אפשרויות:</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text"><strong>עם Google</strong> — לחצי "המשך עם Google" ובחרי את הג'ימייל. הכי קל!</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text"><strong>עם טלפון</strong> — הכניסי מספר פלאפון ותקבלי קוד SMS</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text"><strong>כאורחת</strong> — אפשר, אבל לא שומרים מועדפים</div></div>
+    </div>
+    <div class="tip">💡 המלצה: כנסי עם Google — הכי מהיר ושומר הכל!</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 3</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. איזו דרך כניסה מומלצת?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. כאורחת</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. עם Google</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. עם סיסמה חדשה</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. מה לא ניתן לעשות כאורחת?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">לא ניתן לשמור קווים ומקומות מועדפים.</div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">3. כשנכנסים עם טלפון, מקבלים קוד ב___</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">SMS — הודעת טקסט.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CH4 -->
+<div class="chapter" id="ch4">
+  <div class="chapter-header">
+    <div class="chapter-num">4</div><span class="emoji">🏠</span><h2>המסך הראשי</h2>
+  </div>
+  <div class="chapter-body">
+    <p>בואי נלמד את <strong>כל הכפתורים במסך הראשי</strong>!</p>
+    <p>באפליקציית Moovit יש <strong>4 לשוניות ראשיות</strong> בתחתית המסך. כל אחת עושה דבר אחר:</p>
+    <div class="legend" style="margin-bottom:18px">
+      <div class="legend-item" style="margin-bottom:12px">
+        <span class="legend-circle" style="background:#1A73E8;width:32px;height:32px;font-size:15px">1</span>
+        <div><strong>תכנון מסלול</strong> — הכי חשוב! כאן מכניסים מאיפה ולאן, והאפליקציה מוצאת את הדרך הכי טובה לנסוע.</div>
+      </div>
+      <div class="legend-item" style="margin-bottom:12px">
+        <span class="legend-circle" style="background:#00897B;width:32px;height:32px;font-size:15px">2</span>
+        <div><strong>תחנות</strong> — רואים את כל התחנות הקרובות אלייך עם זמני הגעה בזמן אמת. שימושי כשכבר בחוץ ורוצים לדעת מה מגיע עכשיו.</div>
+      </div>
+      <div class="legend-item" style="margin-bottom:12px">
+        <span class="legend-circle" style="background:#7B1FA2;width:32px;height:32px;font-size:15px">3</span>
+        <div><strong>קווים</strong> — חיפוש קו אוטובוס או רכבת ספציפי. רוצה לדעת מה עושה קו 61? כאן מחפשים.</div>
+      </div>
+      <div class="legend-item">
+        <span class="legend-circle" style="background:#E65100;width:32px;height:32px;font-size:15px">4</span>
+        <div><strong>כרטיסים</strong> — Moovit Pay! כאן קונים ומשלמים לנסיעה ישירות מהאפליקציה, בלי מזומן ובלי רב-קב.</div>
+      </div>
+    </div>
+    <div class="screenshot-wrap">
+      <img src="assets/annotated/he-04-annotated.png" alt="המסך הראשי עם הסברים">
+      <div class="screenshot-caption">המסך הראשי — שדות החיפוש ממוספרים</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-circle">3</span> שדה "מאיפה?" — נקודת המוצא</div>
+      <div class="legend-item"><span class="legend-circle">4</span> שדה "לאן?" — היעד</div>
+      <div class="legend-item"><span class="legend-circle">5</span> כפתור החלפה — להחליף מוצא ויעד</div>
+      <div class="legend-item"><span class="legend-circle">6</span> כפתור "חפש" — לחצי למציאת מסלול</div>
+    </div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 4</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. כמה לשוניות יש ב-Moovit?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. 2 לשוניות</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ב. 3 לשוניות</button>
+          <button class="option" onclick="checkAns(this,'correct')">ג. 4 לשוניות</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. באיזו לשונית משלמים לנסיעה?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. תכנון מסלול</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ב. תחנות</button>
+          <button class="option" onclick="checkAns(this,'correct')">ג. כרטיסים</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">3. את בחוץ וסתם רוצה לדעת מה נוסע עכשיו קרוב אלייך. באיזו לשונית תלחצי?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. קווים</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. תחנות</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. כרטיסים</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">4. על מה לוחצים כדי להחליף בין מוצא ליעד?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. כפתור חפש</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. כפתור החצים (⇅)</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. לשונית קווים</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">3. איפה נמצא כפתור "חפש"?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">מתחת לשדות החיפוש — הכפתור הכתום הגדול.</div>
+      </div>
+      <div class="practical-task">פתחי Moovit ותארי מה את רואה במסך הראשי.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH5 -->
+<div class="chapter" id="ch5">
+  <div class="chapter-header">
+    <div class="chapter-num">5</div><span class="emoji">📍</span><h2>איפה אני? — GPS</h2>
+  </div>
+  <div class="chapter-body">
+    <p>Moovit יודעת <strong>בדיוק איפה את</strong> הודות ל-GPS. כמו מצפן קסום!</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">בפעם הראשונה תופיע בקשה — לחצי <strong>"אפשר"</strong></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">בשדה מאיפה? תראי <strong>"המיקום שלי"</strong> עם חץ כחול</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">לחצי — והאפליקציה ממלאת אוטומטית</div></div>
+    </div>
+    <div class="tip">💡 אם GPS לא עובד: הגדרות ← Moovit ← מיקום ← "תמיד"</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 5</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. מה צריך לאפשר ל-Moovit?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. גישה למצלמה</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. גישה למיקום</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. גישה לאנשי קשר</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. אפשר להשתמש ב-Moovit בלי GPS?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">כן! אבל צריך להקליד ידנית מאיפה יוצאים.</div>
+      </div>
+      <div class="practical-task">לחצי על שדה "מאיפה?" — האם רואות "המיקום שלי"?</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH6 -->
+<div class="chapter" id="ch6">
+  <div class="chapter-header">
+    <div class="chapter-num">6</div><span class="emoji">🔍</span><h2>לאן אני רוצה לנסוע?</h2>
+  </div>
+  <div class="chapter-body">
+    <p>כעת — <strong>לאן את רוצה?</strong> Moovit מחפשת לפי שם מקום, כתובת ועוד.</p>
+    <div class="screenshot-wrap">
+      <img src="assets/annotated/he-02-annotated.png" alt="חיפוש יעד">
+      <div class="screenshot-caption">מקלידים ורואים הצעות אוטומטיות</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-circle">1</span> שדה חיפוש — מקלידים ורואים הצעות</div>
+      <div class="legend-item"><span class="legend-circle">2</span> רשימת הצעות — לחצי על הנכון</div>
+    </div>
+    <div class="screenshot-wrap" style="margin-top:16px">
+      <img src="assets/annotated/he-03-annotated.png" alt="בחירת יעד מהרשימה">
+      <div class="screenshot-caption">בחירת יעד — לחצי על המקום הנכון מהרשימה</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-circle">1</span> שדה "מאיפה" — מולא אוטומטית</div>
+      <div class="legend-item"><span class="legend-circle">2</span> שדה "לאן" — הקלידי כאן</div>
+      <div class="legend-item"><span class="legend-circle">3</span> הצעה ראשונה — לחצי עליה</div>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">לחצי על <strong>"לאן?"</strong></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">הקלידי שם — לדוגמה: "תחנה מרכזית"</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">בחרי מהרשימה</div></div>
+    </div>
+    <div class="tip">💡 אפשר גם עם קול! לחצי על סמל המיקרופון ואמרי את שם המקום.</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 6</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. לחיפוש יעד לוחצים על:</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. מאיפה?</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. לאן?</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. חפש</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. מה מופיע אחרי ההקלדה?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. שום דבר</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. רשימת הצעות</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. האפליקציה נסגרת</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">3. איך עוד אפשר לחפש?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">עם קול! לחצים על מיקרופון ואומרים שם המקום.</div>
+      </div>
+      <div class="practical-task">נסי: לחצי על "לאן?" והקלידי "כיכר רבין". כמה הצעות קיבלת?</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH7 -->
+<div class="chapter" id="ch7">
+  <div class="chapter-header">
+    <div class="chapter-num">7</div><span class="emoji">🗺️</span><h2>בחירת מסלול</h2>
+  </div>
+  <div class="chapter-body">
+    <p>אחרי הלחיצה על "חפש" — Moovit מציגה <strong>כמה מסלולים לבחירה</strong>.</p>
+    <div class="screenshot-wrap">
+      <img src="assets/annotated/he-05-annotated.png" alt="מסלולים מומלצים">
+      <div class="screenshot-caption">מסלולים מומלצים — כל אחד עם פרטים שונים</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-circle">1</span> מסלול 1 — רכבת (מהיר יותר)</div>
+      <div class="legend-item"><span class="legend-circle">2</span> מסלול 2 — אוטובוס (זול יותר)</div>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">כמה כרטיסיות מסלול — כל אחת עם זמן שונה</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">כל מסלול מציג: זמן, קו, כמה החלפות, כמה הליכה</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">לחצי על המסלול המתאים</div></div>
+    </div>
+    <div class="tip">💡 לחצי "מסנן" לבחירת: הכי מהיר / פחות הליכה / נגיש לכיסא גלגלים</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 7</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. Moovit מציגה מסלול אחד בלבד?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. נכון</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. לא — מוצגים כמה מסלולים</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. מה כולל כל מסלול? (ציני 3)</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">זמן הגעה + מספרי קווים + כמה פעמים מחליפים + כמה הליכה.</div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">3. מה ניתן לסנן?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. צבע האוטובוס</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. הכי מהיר / פחות הליכה / נגיש</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. מחיר הנסיעה</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CH8 -->
+<div class="chapter" id="ch8">
+  <div class="chapter-header">
+    <div class="chapter-num">8</div><span class="emoji">🚶</span><h2>הליכה לתחנה</h2>
+  </div>
+  <div class="chapter-body">
+    <p>בחרת מסלול — עכשיו Moovit <strong>מנחה אותך לתחנה</strong> צעד אחרי צעד.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text"><strong>חץ כחול</strong> על המפה מראה לאן ללכת</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">בחלק העליון: "פני ימינה / שמאלה / הישר"</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">כשמגיעים: "הגעת לתחנה!" עם שם התחנה</div></div>
+    </div>
+    <div class="tip">💡 האפליקציה אומרת בקול לאן ללכת — כמו Waze!</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 8</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. איזה צבע החץ שמנחה?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. אדום</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. כחול</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. ירוק</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. מה מוצג כשמגיעים לתחנה?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">הודעת "הגעת לתחנה!" עם שם התחנה.</div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">3. Moovit מנחה רק בטקסט?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">לא! מנחה גם בקול.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CH9 -->
+<div class="chapter" id="ch9">
+  <div class="chapter-header">
+    <div class="chapter-num">9</div><span class="emoji">🟢</span><h2>להתחיל לנסוע</h2>
+  </div>
+  <div class="chapter-body">
+    <p>האוטובוס הגיע — לחצי <strong>כפתור ירוק "התחל נסיעה"</strong> ו-Moovit תעקוב!</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">לחצי <strong>הכפתור הירוק</strong> כשנכנסת לאוטובוס</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">Moovit עוקבת בזמן אמת — יודעת איפה את</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">רואים: כמה תחנות נשארו + זמן הגעה</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">מפה חיה של האוטובוס</div></div>
+    </div>
+    <div class="tip">💡 אפשר להכניס לכיס — Moovit תזכיר לרדת בצליל וברטט!</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 9</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. איזה כפתור לוחצים כשנכנסים לאוטובוס?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. כפתור כחול</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. כפתור ירוק "התחל נסיעה"</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. כפתור אדום</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. חייבים להסתכל על הפלאפון כל הנסיעה?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">לא! אפשר לכניסה לכיס — Moovit תזכיר בקול וברטט.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CH10 -->
+<div class="chapter" id="ch10">
+  <div class="chapter-header">
+    <div class="chapter-num">10</div><span class="emoji">🔔</span><h2>מתי לרדת?</h2>
+  </div>
+  <div class="chapter-body">
+    <p>הפיצ'ר הכי שימושי! <strong>Moovit תעיר אותך בדיוק לפני התחנה שלך!</strong></p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text"><strong>תחנה לפני:</strong> רטט + צליל "התכונני לרדת!"</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text"><strong>בתחנה שלך:</strong> רטט + "רדי עכשיו!"</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">גם קול: "הגיע הזמן לרדת"</div></div>
+    </div>
+    <div class="tip">⚠️ חשוב: לוודאי שהפלאפון לא במצב שקט!</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 10</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. מתי ההתראה הראשונה?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'correct')">א. תחנה לפני הירידה</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ב. שתי תחנות לפני</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. רק כשמגיעים</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. מה קורה בתחנת הירידה?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">רטט + צליל + "רדי עכשיו!" על המסך.</div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">3. למה לא לשים פלאפון על שקט בנסיעה?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">כי לא תשמעי את ההתראה ותפספסי את התחנה!</div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">4. תרחיש: מקשיבה למוסיקה והפלאפון מרטט. מה עושים?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">לבדוק את הפלאפון — כנראה מגיעים לתחנת הירידה!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CH11 -->
+<div class="chapter" id="ch11">
+  <div class="chapter-header">
+    <div class="chapter-num">11</div><span class="emoji">💳</span><h2>Moovit Pay — תשלום</h2>
+  </div>
+  <div class="chapter-body">
+    <p>משלמים ישירות מהאפליקציה — <strong>בלי מזומן, בלי רב-קב!</strong></p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">הוסיפי כרטיס אשראי (פעם אחת)</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">עלית לאוטובוס — לחצי "Moovit Pay"</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">יוצג QR — הציגי לקורא</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">חיוב בסוף החודש</div></div>
+    </div>
+    <div class="tip">🎁 העברות תוך 90 דקות — חינם!</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 11</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. מה מציגים לנהג?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. תעודת זהות</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. ברקוד QR</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. כרטיס אשראי</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. מתי החיוב?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. מיד</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. סוף החודש</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. פעם בשבוע</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">3. מה קורה בהעברה תוך 90 דקות?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">ההעברה חינם! לא משלמים פעמיים.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CH12 -->
+<div class="chapter" id="ch12">
+  <div class="chapter-header">
+    <div class="chapter-num">12</div><span class="emoji">⭐</span><h2>קווים ומקומות מועדפים</h2>
+  </div>
+  <div class="chapter-body">
+    <p>יש קו שנוסעת כל יום? <strong>שמרי אותו — לא תצטרכי לחפש שוב!</strong></p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">חפשי את הקו</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">לחצי כוכב ⭐ ליד שמו</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">יופיע במסך הבית תחת "מועדפים"</div></div>
+    </div>
+    <div class="tip">💡 אפשר גם לשמור מקומות: בית, עבודה, חברים</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 12</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. איזה סמל לשמירת מועדף?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. לב</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. כוכב ⭐</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. פלוס +</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. כמה סוגי מועדפים?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">שלושה: מקומות, קווים, תחנות.</div>
+      </div>
+      <div class="practical-task">שמרי את הקו שנוסעת הכי הרבה כמועדף.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH13 -->
+<div class="chapter" id="ch13">
+  <div class="chapter-header">
+    <div class="chapter-num">13</div><span class="emoji">📡</span><h2>תחנות קרובות</h2>
+  </div>
+  <div class="chapter-body">
+    <p>רוצה לדעת מה נוסע מהתחנה הקרובה <strong>עכשיו</strong>?</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">לחצי על לשונית <strong>"קרוב אליי"</strong></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">תראי כל התחנות בהליכה</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">לכל תחנה — זמני הגעה בזמן אמת</div></div>
+    </div>
+    <div class="tip">💡 שימושי כשאת כבר בחוץ ורוצה לדעת מה מגיע בקרוב!</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 13</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. איזו לשונית לתחנות קרובות?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. כיוונים</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ב. קווים</button>
+          <button class="option" onclick="checkAns(this,'correct')">ג. קרוב אליי</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. מתי הכי שימושי?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">כשכבר בחוץ ורוצים לדעת מה הכי קרוב ומהיר.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CH14 -->
+<div class="chapter" id="ch14">
+  <div class="chapter-header">
+    <div class="chapter-num">14</div><span class="emoji">⚠️</span><h2>עיכובים ושינויים</h2>
+  </div>
+  <div class="chapter-body">
+    <p>אוטובוס מתעכב? <strong>Moovit תעדכן אותך מיד!</strong></p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">סימן קריאה כתום — יש שיבוש</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">לחצי לקריאת הפרטים</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">Moovit מציעה מסלול חלופי אוטומטי</div></div>
+    </div>
+    <div class="tip">💡 הפעילי התראות Push — תקבלי הודעה בזמן אמת!</div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 14</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. איזה סמל = עיכוד?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. לב אדום</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. סימן קריאה כתום</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. כוכב צהוב</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. Moovit עושה מה כשיש שיבוש?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">מודיעה + מציעה מסלול חלופי.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CH15 -->
+<div class="chapter" id="ch15">
+  <div class="chapter-header">
+    <div class="chapter-num">15</div><span class="emoji">⚙️</span><h2>הגדרות שפה</h2>
+  </div>
+  <div class="chapter-body">
+    <p>האפליקציה באנגלית? <strong>קל לשנות לעברית!</strong></p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text">לחצי על שלוש שורות ☰</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">הגדרות</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">שפה / Language</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">עברית</div></div>
+    </div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 15</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. איך נכנסים להגדרות?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. לוחצים על לוגו</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. שלוש שורות ☰ ← הגדרות</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. מחפשים "הגדרות"</button>
+        </div>
+      </div>
+      <div class="practical-task">פתחי את ☰ ב-Moovit. כמה פריטים בתפריט?</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH16 -->
+<div class="chapter" id="ch16">
+  <div class="chapter-header">
+    <div class="chapter-num">16</div><span class="emoji">❓</span><h2>שאלות נפוצות</h2>
+  </div>
+  <div class="chapter-body">
+    <p><strong>פספסתי אוטובוס?</strong> Moovit מחשבת אוטומטית את הבא. לא צריך לעשות כלום!</p>
+    <p><strong>הכתובת לא נמצאת?</strong> נסי לכתוב "שם רחוב + שם עיר" לדוגמה: "הרצל 5 תל אביב"</p>
+    <p><strong>כמה עולה הנסיעה?</strong> Moovit מראה מחיר משוער — תשלום אמיתי לפי חברת התחבורה.</p>
+    <p><strong>עובד בלי אינטרנט?</strong> חלקית — מפות בסיסיות כן, זמנים בזמן אמת לא.</p>
+    <div class="exercise-box">
+      <h3>✏️ תרגול פרק 16</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. פספסת אוטובוס — מה Moovit עושה?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. מציגה שגיאה</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. מחשבת את הבא אוטומטית</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. מבקשת לחפש מחדש</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. הכתובת לא נמצאת — מה לנסות?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">לכתוב שם רחוב + שם עיר יחד.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CH17 -->
+<div class="chapter" id="ch17">
+  <div class="chapter-header" style="background:linear-gradient(90deg,#FF6B2B,#ff8f5e)">
+    <div class="chapter-num">17</div><span class="emoji">🏆</span><h2>סיכום — את כבר מומחית!</h2>
+  </div>
+  <div class="chapter-body">
+    <p style="font-size:22px;font-weight:900;color:#FF6B2B">כל הכבוד ורד! 🎉</p>
+    <p>למדת הכל! עכשיו תרגול אחרון:</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">🎯</div><div class="step-text"><strong>משימה:</strong> תכנני נסיעה מהבית לדיזנגוף סנטר</div></div>
+      <div class="step"><div class="step-num">1</div><div class="step-text">פתחי Moovit ← כיוונים</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text">מאיפה = המיקום שלי</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text">לאן = "דיזנגוף סנטר"</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text">חפשי וראי כמה מסלולים</div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-text">בחרי את הכי מהיר</div></div>
+    </div>
+    <div class="exercise-box">
+      <h3>✏️ תרגול סיכום</h3>
+      <div class="exercise">
+        <div class="exercise-q">1. מה הכפתור הכתום הגדול?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'correct')">א. חיפוש מסלול</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ב. הגדרות</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. התקשרות</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">2. מה קורה תחנה לפני הירידה?</div>
+        <div class="options">
+          <button class="option" onclick="checkAns(this,'wrong')">א. כלום</button>
+          <button class="option" onclick="checkAns(this,'correct')">ב. רטט והתראה</button>
+          <button class="option" onclick="checkAns(this,'wrong')">ג. האפליקציה נסגרת</button>
+        </div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">3. כמה עולה Moovit?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">חינם! 🎉</div>
+      </div>
+      <div class="exercise">
+        <div class="exercise-q">4. איפה שומרים קו מועדף?</div>
+        <button class="reveal-btn" onclick="revealAns(this)">הצגת תשובה</button>
+        <div class="answer">מחפשים את הקו ← לוחצים כוכב ⭐</div>
+      </div>
+      <div class="practical-task">שאלה פתוחה: איזה פיצ'ר אהבת הכי הרבה?</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div style="font-size:36px;margin-bottom:12px">🌟</div>
+  <p style="font-size:20px;font-weight:900;margin-bottom:8px">ורד פטאל — את עכשיו מומחית Moovit!</p>
+  <p style="opacity:.7;margin-bottom:16px">מדריך זה נוצר במיוחד עבורך 💛</p>
+  <p>© 2026 · כל הזכויות שמורות</p>
+</footer>
+
+<script>
+function checkAns(el, type) {
+  var parent = el.closest('.options');
+  var opts = parent.querySelectorAll('.option');
+  opts.forEach(function(o) {
+    o.classList.remove('correct','wrong');
+    o.disabled = true;
+  });
+  el.classList.add(type);
+  var prefix = type === 'correct' ? 'תשובה נכונה!!! כל הכבוד לך, ורד. ' : 'לא נכון. ';
+  el.textContent = prefix + el.textContent;
+}
+function revealAns(btn) {
+  var ans = btn.nextElementSibling;
+  ans.classList.add('show');
+  btn.style.display = 'none';
+}
+window.addEventListener('scroll', function() {
+  var bar = document.getElementById('progressBar');
+  var pct = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+  bar.style.transform = 'scaleX(' + pct + ')';
+});
+</script>
+</body>
+</html>
